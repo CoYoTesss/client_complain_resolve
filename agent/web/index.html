@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>客诉系统配置</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1f2329; --sub:#646a73; --line:#e5e6eb;
+    --brand:#2563eb; --brand-soft:#eef4ff; --ok:#0a8f4a; --warn:#d46b08; --err:#d92d20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+  h1{font-size:22px;font-weight:600}
+  h1 small{font-size:13px;color:var(--sub);font-weight:400;margin-left:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h2{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .card h2 .num{width:22px;height:22px;border-radius:6px;background:var(--brand-soft);color:var(--brand);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+  .card .desc{color:var(--sub);font-size:12px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;color:var(--sub);font-weight:500;background:#fafbfc}
+  td input,td select{width:100%;border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:13px;font-family:inherit;background:#fff}
+  td input:focus,td select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+  td.chk{width:56px;text-align:center}
+  td.chk input{width:auto}
+  .row-actions{white-space:nowrap;width:44px;text-align:center}
+  .icon-btn{border:none;background:none;color:var(--sub);cursor:pointer;font-size:16px;padding:4px 6px;border-radius:6px}
+  .icon-btn:hover{background:#f2f3f5;color:var(--err)}
+  .add-btn{border:1px dashed var(--line);background:#fff;color:var(--brand);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px;margin-top:12px}
+  .add-btn:hover{background:var(--brand-soft);border-color:var(--brand)}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:#f2f3f5;color:var(--sub)}
+  .tag.ok{background:#e8f7ef;color:var(--ok)}
+  .tag.warn{background:#fff3e0;color:var(--warn)}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:13px;font-family:inherit}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn.primary:hover{background:#1d4fd7}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .footer{position:sticky;bottom:0;background:rgba(245,246,248,.95);backdrop-filter:blur(6px);padding:14px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:flex-end}
+  .footer .spacer{flex:1}
+  #toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99;max-width:80%}
+  #toast.show{opacity:1}
+  #toast.err{background:var(--err)}
+  .resolve-box{margin-top:14px;padding:12px 14px;background:#fafbfc;border:1px solid var(--line);border-radius:8px;font-size:12px;display:none}
+  .resolve-box.show{display:block}
+  .resolve-box .ri{padding:3px 0;color:var(--sub)}
+  .resolve-box .ri b{color:var(--ink);font-weight:500}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+  .fld label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px}
+  .fld input,.fld select{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;font-family:inherit}
+  .dept-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .dept-tags label{font-size:12px;border:1px solid var(--line);border-radius:14px;padding:3px 10px;cursor:pointer;user-select:none;background:#fff}
+  .dept-tags label:has(input:checked){background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+  .dept-tags input{display:none}
+  .hint{font-size:11px;color:var(--sub);margin-top:6px}
+  .empty{color:var(--sub);text-align:center;padding:18px;font-size:13px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}table{font-size:12px}th,td{padding:7px 4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>客诉处理系统 · 配置中心 <small>配置保存到本地数据库，agent 运行时自动读取</small></h1>
+    <div class="toolbar">
+      <button class="btn" id="btnReload">重新载入</button>
+      <button class="btn" id="btnRefreshStatus">运行状态</button>
+    </div>
+  </header>
+
+  <div id="msg"></div>
+
+  <!-- 1. 监控群 -->
+  <div class="card">
+    <h2><span class="num">1</span>监控的群聊</h2>
+    <div class="desc">填写企业微信群名。保存后点击「解析企微ID」自动匹配群 ID（仅能识别近 6 天内有消息的群）。</div>
+    <table>
+      <thead><tr><th style="width:32%">群名称</th><th>客户名称（可选）</th><th class="chk">启用</th><th style="width:130px">解析状态</th><th class="row-actions"></th></tr></thead>
+      <tbody id="groupBody"></tbody>
+    </table>
+    <button class="add-btn" id="addGroup">+ 添加群聊</button>
+  </div>
+
+  <!-- 2. 部门负责人 -->
+  <div class="card">
+    <h2><span class="num">2</span>各部门负责人</h2>
+    <div class="desc">填写部门与该负责人的企业微信用户名/姓名。保存后点击「解析企微ID」自动匹配，用于机器人通知。</div>
+    <table>
+      <thead><tr><th style="width:34%">部门</th><th style="width:42%">负责人企微用户名</th><th class="chk">启用</th><th class="row-actions"></th></tr></thead>
+      <tbody id="deptBody"></tbody>
+    </table>
+    <button class="add-btn" id="addDept">+ 添加部门负责人</button>
+  </div>
+
+  <!-- 3. 问题类别 -> 责任部门 -->
+  <div class="card">
+    <h2><span class="num">3</span>问题类别与责任部门</h2>
+    <div class="desc">已根据《客诉登记-问题汇总.xlsx》预置 9 类问题及主要责任部门。可增删改；「关键词」用于初筛，「标准回复」用于自动反馈客户。</div>
+    <div id="issueList"></div>
+    <button class="add-btn" id="addIssue">+ 添加问题类别</button>
+  </div>
+
+  <div class="footer">
+    <span class="spacer"></span>
+    <button class="btn" id="btnResolve">解析企微ID</button>
+    <button class="btn primary" id="btnSave">保存全部配置</button>
+  </div>
+
+  <div class="resolve-box" id="resolveBox"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = (s)=>document.querySelector(s);
+const $$ = (s)=>Array.from(document.querySelectorAll(s));
+let DEPTS = [];  // 当前部门列表，供问题类别复选框使用
+
+// 预置默认表单项：当数据库对应模块为空时，用它预填表单（与后端 seed_config.py 的预置一致）。
+// 来源：《客诉登记-问题汇总.xlsx》+ 测试阶段提供的群名与负责人。
+const DEFAULT_CFG = {
+  groups: [
+    {chat_name:'客诉解决测试群', customer_name:'冯启阳', enabled:true}
+  ],
+  departments: ['品控','采购','计调','仓储分拣','配送','加工','客服销售']
+    .map(dept_name=>({dept_name, owner_name:'承璟·Cian', enabled:true})),
+  issue_types: [
+    {issue_type:'品质不良', depts:['品控','采购'], keywords:['烂','坏','变质','腐烂','发黑','发霉','不新鲜','异味','压坏','品质'], reply:'您好，您反馈的商品品质问题我们已收到，正在核实，稍后回复您。'},
+    {issue_type:'错发/品牌不符', depts:['计调','仓储分拣','配送'], keywords:['错发','发错','品种不符','品牌不符','不是这个牌子','拿错','给错'], reply:'您好，您反馈的发错/品牌不符问题我们已收到，正在核实，稍后回复您。'},
+    {issue_type:'数量短缺', depts:['仓储分拣','配送'], keywords:['少','缺','漏配','少了','数量不对','不够','不足'], reply:'您好，您反馈的数量短缺问题我们已收到，正在核实，稍后回复您。'},
+    {issue_type:'规格不符', depts:['品控','计调','仓储分拣'], keywords:['规格','大小不对','尺寸','规格不符','偏大','偏小'], reply:'您好，您反馈的规格不符问题我们已收到，正在核实，稍后回复您。'},
+    {issue_type:'退换要求', depts:['计调','客服销售'], keywords:['退货','换货','退','换','退换'], reply:'您好，您的退换需求我们已收到，正在核实，稍后回复您。'},
+    {issue_type:'其他', depts:['计调','仓储分拣'], keywords:['沟通不清','点位错投','临时调整'], reply:'您好，您反馈的问题我们已收到，正在核实，稍后回复您。'},
+    {issue_type:'加工不符', depts:['加工'], keywords:['加工','切块','去皮','去骨','绞肉','对半切','切法','加工不符'], reply:'您好，您反馈的加工不符问题我们已收到，正在核实，稍后回复您。'},
+    {issue_type:'异物卫生', depts:['品控','采购'], keywords:['异物','脏','卫生','虫子','虫','头发','蚯蚓','苍蝇','蟑螂','蛆','蚂蚁','塑料','玻璃','金属','沙石','杂质','线头','羽毛','药残','不洁'], reply:'您好，您反馈的异物卫生问题我们已收到，正在核实，稍后回复您。'},
+    {issue_type:'包装资质', depts:['品控','采购'], keywords:['包装','资质','标签','合格证','检测报告','生产日期'], reply:'您好，您反馈的包装资质问题我们已收到，正在核实，稍后回复您。'}
+  ]
+};
+
+function toast(msg, err=false){
+  const t=$('#toast'); t.textContent=msg; t.className='show'+(err?' err':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',2600);
+}
+// API 一律指向后端服务固定地址(8765)。本页可能被右侧预览面板用其它端口
+// (如静态服务器)或 file:// 打开，相对路径会打到错误的来源导致 Failed to fetch。
+// 后端已开启 CORS，跨端口/跨协议访问均可正常读写。
+const API_BASE = 'http://127.0.0.1:8765';
+async function api(path, method='GET', body=null){
+  const opt={method, headers:{'Content-Type':'application/json'}};
+  if(body) opt.body=JSON.stringify(body);
+  let r;
+  try{
+    r=await fetch(API_BASE+path,opt);
+  }catch(e){
+    throw new Error('无法连接配置服务。请双击 agent 目录下的「启动配置服务.vbs」启动后台服务后重试（服务无窗口，启动后无需保持任何窗口打开）。');
+  }
+  const d=await r.json();
+  if(!d.ok) throw new Error(d.error||'请求失败');
+  return d.data;
+}
+
+// ---------- 渲染 ----------
+function groupRow(g={}){
+  const tr=document.createElement('tr');
+  tr.dataset.chatId=g.chat_id||'';
+  tr.dataset.nameOriginal=g.chat_name||'';
+  tr.dataset.resolved=g.resolved?'1':'';
+  tr.innerHTML=`
+    <td><input class="g-name" value="${esc(g.chat_name||'')}" placeholder="群名称"></td>
+    <td><input class="g-cust" value="${esc(g.customer_name||'')}" placeholder="选填"></td>
+    <td class="chk"><input type="checkbox" class="g-en" ${g.enabled!==false?'checked':''}></td>
+    <td>${statusTag(g)}</td>
+    <td class="row-actions"><button class="icon-btn" onclick="this.closest('tr').remove()" title="删除">✕</button></td>`;
+  return tr;
+}
+function statusTag(g){
+  if(g.resolved) return '<span class="tag ok">已解析</span>';
+  return '<span class="tag warn">待解析</span>';
+}
+function deptRow(d={}){
+  const tr=document.createElement('tr');
+  tr.dataset.userId=d.owner_userid||'';
+  tr.dataset.ownerOriginal=d.owner_name||'';
+  tr.innerHTML=`
+    <td><input class="d-name" value="${esc(d.dept_name||'')}" placeholder="部门"></td>
+    <td><div style="display:flex;align-items:center;gap:8px"><input class="d-owner" value="${esc(d.owner_name||'')}" placeholder="企微用户名"><span class="tag ${d.owner_userid?'ok':''}" title="${d.owner_userid?'已匹配企微用户':'尚未解析'}">${d.owner_userid?'✓':'—'}</span></div></td>
+    <td class="chk"><input type="checkbox" class="d-en" ${d.enabled!==false?'checked':''}></td>
+    <td class="row-actions"><button class="icon-btn" onclick="this.closest('tr').remove()" title="删除">✕</button></td>`;
+  return tr;
+}
+function issueCard(it={}){
+  const div=document.createElement('div');
+  div.className='issue-item';
+  div.style.cssText='border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px';
+  const depts = DEPTS.map(d=>{
+    const checked=(it.depts||[]).includes(d);
+    return `<label><input type="checkbox" class="i-dept" value="${esc(d)}" ${checked?'checked':''}>${esc(d)}</label>`;
+  }).join('');
+  div.innerHTML=`
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:9px">
+      <input class="i-name" value="${esc(it.issue_type||'')}" placeholder="问题类别名称" style="flex:1;border:1px solid var(--line);border-radius:6px;padding:7px 9px">
+      <button class="icon-btn" onclick="this.closest('.issue-item').remove()" title="删除类别">✕ 删除</button>
+    </div>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:5px">主要责任部门（可多选）</div>
+    <div class="dept-tags">${depts||'<span class="hint">请先在上方添加部门负责人</span>'}</div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="fld"><label>初筛关键词（逗号分隔）</label><input class="i-kw" value="${esc((it.keywords||[]).join('，'))}" placeholder="如：烂，坏，变质"></div>
+      <div class="fld"><label>对客户标准回复</label><input class="i-reply" value="${esc(it.reply||'')}" placeholder="如：您好，问题已收到，正在核实"></div>
+    </div>`;
+  return div;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+async function load(){
+  // 先尝试从后端读取已保存配置；本地直接打开(file://)或后端未启动时读取失败，
+  // 此时用空配置兜底，保证下方一定能用预置默认项把表单填上。
+  let cfg={};
+  try{ cfg=await api('/api/config'); }catch(e){ cfg={}; }
+
+  const groups=(cfg.groups&&cfg.groups.length)?cfg.groups:DEFAULT_CFG.groups;
+  const depts=(cfg.departments&&cfg.departments.length)?cfg.departments:DEFAULT_CFG.departments;
+  const issues=(cfg.issue_types&&cfg.issue_types.length)?cfg.issue_types:DEFAULT_CFG.issue_types;
+
+  const gb=$('#groupBody'); gb.innerHTML='';
+  groups.forEach(g=>gb.appendChild(groupRow(g)));
+
+  DEPTS=[...new Set(depts.map(d=>d.dept_name))];
+  const db=$('#deptBody'); db.innerHTML='';
+  depts.forEach(d=>db.appendChild(deptRow(d)));
+
+  const il=$('#issueList'); il.innerHTML='';
+  issues.forEach(it=>il.appendChild(issueCard(it)));
+}
+
+// ---------- 收集 ----------
+function collectGroups(){
+  return $$('#groupBody tr').filter(tr=>tr.querySelector('.g-name')).map(tr=>{
+    const name=tr.querySelector('.g-name').value.trim();
+    // 群名没变才保留已解析 chat_id；改名则清空，待「解析企微ID」重新匹配新群。
+    // 避免"名字改了但 chat_id 还是老群"导致监控错群。
+    const keepId=(name===tr.dataset.nameOriginal);
+    return {
+      chat_name:name,
+      customer_name:tr.querySelector('.g-cust').value.trim(),
+      enabled:tr.querySelector('.g-en').checked,
+      chat_id:keepId?(tr.dataset.chatId||null):null,
+      resolved:keepId&&tr.dataset.resolved==='1',
+    };
+  }).filter(g=>g.chat_name);
+}
+function collectDepts(){
+  return $$('#deptBody tr').filter(tr=>tr.querySelector('.d-name')).map(tr=>{
+    const owner=tr.querySelector('.d-owner').value.trim();
+    // 负责人名字未变则保留已解析 userid；改了名字则清空，待「解析企微ID」重新匹配
+    const keepId=(owner===tr.dataset.ownerOriginal);
+    return {
+      dept_name:tr.querySelector('.d-name').value.trim(),
+      owner_name:owner,
+      owner_userid:keepId?(tr.dataset.userId||null):null,
+      enabled:tr.querySelector('.d-en').checked,
+    };
+  }).filter(d=>d.dept_name);
+}
+function collectIssues(){
+  return $$('.issue-item').map((div,i)=>({
+    issue_type:div.querySelector('.i-name').value.trim(),
+    depts:Array.from(div.querySelectorAll('.i-dept:checked')).map(x=>x.value),
+    keywords:div.querySelector('.i-kw').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),
+    reply:div.querySelector('.i-reply').value.trim(),
+    sort_order:i,
+  })).filter(it=>it.issue_type);
+}
+// ---------- 事件 ----------
+$('#addGroup').onclick=()=>$('#groupBody').appendChild(groupRow());
+$('#addDept').onclick=()=>$('#deptBody').appendChild(deptRow());
+$('#addIssue').onclick=()=>$('#issueList').appendChild(issueCard());
+$('#btnReload').onclick=load;
+$('#btnRefreshStatus').onclick=async()=>{
+  try{const s=await api('/api/status');toast(`数据库: ${s.groups}群 / ${s.departments}部门 / ${s.issue_types}类，API Key ${s.api_key_set?'已配置':'未配置'}`)}
+  catch(e){toast(e.message,true)}
+};
+$('#btnSave').onclick=async()=>{
+  const btn=$('#btnSave'); btn.disabled=true; btn.textContent='保存中…';
+  try{
+    await api('/api/groups','POST',{items:collectGroups()});
+    await api('/api/departments','POST',{items:collectDepts()});
+    await api('/api/issue-types','POST',{items:collectIssues()});
+    toast('✓ 配置已保存到本地数据库');
+    await load();
+  }catch(e){toast('保存失败：'+e.message,true)}
+  finally{btn.disabled=false;btn.textContent='保存全部配置'}
+};
+$('#btnResolve').onclick=async()=>{
+  // 先保存当前编辑，再解析，避免解析到旧数据
+  const btn=$('#btnResolve'); btn.disabled=true; btn.textContent='解析中…';
+  try{
+    await api('/api/groups','POST',{items:collectGroups()});
+    await api('/api/departments','POST',{items:collectDepts()});
+    const r=await api('/api/resolve','POST',{});
+    const box=$('#resolveBox'); box.className='resolve-box show';
+    let html='<b>解析结果</b>';
+    (r.groups||[]).forEach(g=>html+=`<div class="ri">群 <b>${esc(g.chat_name)}</b>：${g.status==='ok'?'✓ 已匹配':(g.status==='unchanged'?'✓ 已匹配':(g.note||'未找到'))}</div>`);
+    (r.departments||[]).forEach(d=>html+=`<div class="ri">${esc(d.dept_name)} · ${esc(d.owner_name)}：${d.status==='ok'?'✓ 已匹配':(d.status==='unchanged'?'✓ 已匹配':'未找到')}</div>`);
+    (r.errors||[]).forEach(e=>html+=`<div class="ri" style="color:var(--err)">${esc(e)}</div>`);
+    box.innerHTML=html;
+    toast('解析完成');
+    await load();
+  }catch(e){toast('解析失败：'+e.message,true)}
+  finally{btn.disabled=false;btn.textContent='解析企微ID'}
+};
+
+load();
+</script>
+</body>
+</html>

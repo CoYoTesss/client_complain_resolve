@@ -1,0 +1,132 @@
+admin:
+  owner_name: 冯启阳
+db_file: test_suite.db
+departments:
+- dept_name: 品控
+  issue_types:
+  - 品质不良
+  - 异物卫生
+  owner_name: ''
+- dept_name: 采购
+  issue_types:
+  - 错发/品牌不符
+  - 规格不符
+  owner_name: ''
+- dept_name: 计调
+  issue_types:
+  - 数量短缺
+  owner_name: ''
+- dept_name: 仓储分拣
+  issue_types:
+  - 错发/品牌不符
+  - 数量短缺
+  owner_name: ''
+- dept_name: 配送
+  issue_types:
+  - 退换要求
+  owner_name: ''
+- dept_name: 加工
+  issue_types:
+  - 加工不符
+  - 包装资质
+  owner_name: ''
+- dept_name: 客服销售
+  issue_types:
+  - 其他
+  owner_name: ''
+escalate_after_days: 2
+feedback_deadline_days: 1
+groups:
+- chat_name: 客诉解决测试群
+  customer_name: 测试
+  enabled: true
+issue_keywords:
+  其他: []
+  加工不符:
+  - 加工
+  - 切法
+  - 加工不符
+  包装资质:
+  - 包装
+  - 资质
+  - 标签
+  - 生产日期
+  品质不良:
+  - 烂
+  - 坏
+  - 变质
+  - 腐烂
+  - 不新鲜
+  - 坏了
+  - 品质
+  - 发软
+  - 裂口
+  - 渗汁
+  - 出水
+  - 发黏
+  - 发黄
+  - 枯萎
+  - 打蔫
+  异物卫生:
+  - 异物
+  - 脏
+  - 卫生
+  - 虫子
+  - 虫
+  - 头发
+  - 蚯蚓
+  - 苍蝇
+  - 蟑螂
+  - 蛆
+  - 蚂蚁
+  - 塑料
+  - 玻璃
+  - 金属
+  - 沙石
+  - 杂质
+  - 线头
+  - 羽毛
+  数量短缺:
+  - 少
+  - 缺
+  - 少了
+  - 数量不对
+  - 不够
+  规格不符:
+  - 规格
+  - 大小不对
+  - 尺寸
+  - 规格不符
+  退换要求:
+  - 退货
+  - 换货
+  - 退
+  - 换
+  错发/品牌不符:
+  - 错发
+  - 发错
+  - 品牌不符
+  - 不是这个牌子
+  - 拿错
+log_dir: logs
+max_messages_per_round: 30
+max_react_steps: 8
+media_dir: media
+poll_interval_seconds: 120
+reminder_after_days: 1
+report_dir: 月报
+safety:
+  auto_customer_reply: true
+  auto_escalate: true
+  auto_send_notify: true
+  auto_send_reminder: true
+std_replies:
+  其他: 您好，您反馈的问题我们已收到，正在核实，稍后回复您。
+  加工不符: 您好，您反馈的加工不符问题我们已收到，正在核实，稍后回复您。
+  包装资质: 您好，您反馈的包装资质问题我们已收到，正在核实，稍后回复您。
+  品质不良: 您好，您反馈的商品品质问题我们已收到，正在核实，稍后回复您。
+  异物卫生: 您好，您反馈的异物卫生问题我们已收到，正在核实，稍后回复您。
+  数量短缺: 您好，您反馈的数量短缺问题我们已收到，正在核实，稍后回复您。
+  规格不符: 您好，您反馈的规格不符问题我们已收到，正在核实，稍后回复您。
+  退换要求: 您好，您的退换需求我们已收到，正在核实，稍后回复您。
+  错发/品牌不符: 您好，您反馈的发错/品牌不符问题我们已收到，正在核实，稍后回复您。

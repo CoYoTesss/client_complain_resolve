@@ -1,0 +1,39 @@
+# ===== Secrets =====
+.env
+agent/.env
+*.pem
+*.key
+
+# ===== Runtime SQLite databases & backups =====
+*.db
+*.db.bak*
+*.sqlite
+*.sqlite3
+
+# ===== Logs & caches =====
+logs/
+agent/logs/
+__pycache__/
+agent/__pycache__/
+*.pyc
+*.pyo
+*.log
+
+# ===== Media & generated outputs =====
+media/
+agent/media/
+agent/月报/
+chat_media/
+*.xlsx
+agent/test_results.json
+
+# ===== Test artifacts & internal reports (may contain real WeCom IDs) =====
+agent/_test_reports/
+agent/*报告*.md
+agent/完整流程复测*.md
+
+# ===== Local WorkBuddy workspace metadata =====
+.workbuddy/
+
+# ===== Internal design docs (contain real chat_id / names; keep local unless sanitized) =====
+/客诉*.md
